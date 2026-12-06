@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Event Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Role Selection Modal (Shows on first load) -->
+    <div id="role-selector" class="modal open" aria-hidden="false">
+        <div class="modal-overlay"></div>
+        <div class="modal-body role-selector-body">
+            <h2>Welcome to College Event Management</h2>
+            <p>Please select your role to continue</p>
+            <div class="role-options">
+                <button class="role-btn student-role" id="select-student">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Student</span>
+                    <small>Browse and register for events</small>
+                </button>
+                <button class="role-btn admin-role" id="select-admin">
+                    <i class="fas fa-user-tie"></i>
+                    <span>Admin</span>
+                    <small>Manage events and view analytics</small>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <h1>College Event Management</h1>
+            <nav>
+                <a href="#" id="nav-profile" class="nav-link">Profile</a>
+                <a href="#" id="nav-admin" class="nav-link admin-only">Admin Panel</a>
+                <button id="login-btn" class="btn btn-ghost">Login</button>
+                <button id="logout-btn" class="btn btn-ghost" style="display:none;">Logout</button>
+                <span id="user-badge" class="user-badge">Not logged in</span>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Events + Filters + Grid -->
+        <section id="events-section" class="create-event">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Upcoming Events</h2>
+                    <p>Discover and participate in events around campus</p>
+                </div>
+
+                <div class="event-filters">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input id="search" type="text" placeholder="Search events...">
+                    </div>
+                    <select name="category">
+                        <option value="">All Categories</option>
+                        <option value="academic">Academic</option>
+                        <option value="cultural">Cultural</option>
+                        <option value="technical">Technical</option>
+                        <option value="sports">Sports</option>
+                    </select>
+                    <select name="sort">
+                        <option value="date_asc">Sort: Date ↑</option>
+                        <option value="date_desc">Sort: Date ↓</option>
+                        <option value="name_asc">Sort: Name A→Z</option>
+                        <option value="name_desc">Sort: Name Z→A</option>
+                    </select>
+                </div>
+
+                <div id="events-grid" class="events-grid"></div>
+            </div>
+        </section>
+
+        <!-- Create Event Form (Admin Only) -->
+        <section id="create" class="create-event admin-only" style="display:none;">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Create Event</h2>
+                    <p>Share your event with the university community</p>
+                </div>
+                <form class="event-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="eventName">Event Name</label>
+                            <input type="text" id="eventName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="eventType">Event Category</label>
+                            <select id="eventType" required>
+                                <option value="">Select Category</option>
+                                <option value="academic">Academic</option>
+                                <option value="cultural">Cultural</option>
+                                <option value="technical">Technical</option>
+                                <option value="sports">Sports</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="eventDate">Date</label>
+                            <input type="date" id="eventDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="eventTime">Time</label>
+                            <input type="time" id="eventTime" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="eventLocation">Location</label>
+                        <input type="text" id="eventLocation" placeholder="Building, Room No." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="eventDescription">Description</label>
+                        <textarea id="eventDescription" rows="4" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="submit-btn">Create Event</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Profile -->
+        <section id="profile" class="create-event" style="display:none;">
+            <div class="container">
+                <h2>Your Profile</h2>
+                <div id="profile-content"></div>
+            </div>
+        </section>
+
+        <!-- Admin -->
+        <section id="admin" class="create-event" style="display:none;">
+            <div class="container">
+                <h2>Admin Panel</h2>
+                <div id="admin-content"></div>
+            </div>
+        </section>
+
+        <!-- Modals -->
+        <div id="event-modal" class="modal" aria-hidden="true">
+            <div class="modal-overlay"></div>
+            <div class="modal-body">
+                <button class="modal-close">✕</button>
+                <h3 id="modal-title">Event</h3>
+                <div id="modal-category"></div>
+                <div id="modal-date"></div>
+                <div id="modal-time"></div>
+                <div id="modal-location"></div>
+                <p id="modal-description"></p>
+                <p id="modal-attendees"></p>
+                <div class="modal-actions">
+                    <button id="modal-register" class="submit-btn">Register</button>
+                    <button id="modal-close" class="btn btn-ghost">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="auth-modal" class="modal" aria-hidden="true">
+            <div class="modal-overlay"></div>
+            <div class="modal-body">
+                <button class="modal-close">✕</button>
+                <h3>Login</h3>
+                <form id="auth-form">
+                    <label for="auth-name">Name</label>
+                    <input id="auth-name" required>
+                    <label for="auth-email">Email</label>
+                    <input id="auth-email" type="email" required>
+                    <label for="auth-role">Role</label>
+                    <select id="auth-role"><option value="student">Student</option><option value="admin">Admin</option></select>
+                    <div class="form-group"><button type="submit" class="btn">Continue</button></div>
+                </form>
+            </div>
+        </div>
+
+        <div id="feedback-modal" class="modal" aria-hidden="true">
+            <div class="modal-overlay"></div>
+            <div class="modal-body">
+                <button class="modal-close">✕</button>
+                <h3>Feedback</h3>
+                <form id="feedback-form">
+                    <input type="hidden" id="feedback-event-id" value="0">
+                    <label for="feedback-text">Message</label>
+                    <textarea id="feedback-text" rows="4"></textarea>
+                    <div class="form-group"><button type="submit" class="btn">Send Feedback</button></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Student Registration Details Modal -->
+        <div id="registration-modal" class="modal" aria-hidden="true">
+            <div class="modal-overlay"></div>
+            <div class="modal-body">
+                <button class="modal-close">✕</button>
+                <h3>Register for Event</h3>
+                <p id="registration-event-name" style="color: var(--text-secondary); margin-bottom: 1.5rem;"></p>
+                <form id="registration-form">
+                    <input type="hidden" id="registration-event-id" value="0">
+                    
+                    <div class="form-group">
+                        <label for="reg-full-name">Full Name</label>
+                        <input type="text" id="reg-full-name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-roll-number">Roll Number / Student ID</label>
+                        <input type="text" id="reg-roll-number" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-department">Department</label>
+                        <select id="reg-department" required>
+                            <option value="">Select Department</option>
+                            <option value="cse">Computer Science & Engineering</option>
+                            <option value="ece">Electronics & Communication</option>
+                            <option value="me">Mechanical Engineering</option>
+                            <option value="ce">Civil Engineering</option>
+                            <option value="ee">Electrical Engineering</option>
+                            <option value="arts">Arts</option>
+                            <option value="science">Science</option>
+                            <option value="commerce">Commerce</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-phone">Phone Number</label>
+                        <input type="tel" id="reg-phone" pattern="[0-9]{10}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-email">Email Address</label>
+                        <input type="email" id="reg-email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-year">Year of Study</label>
+                        <select id="reg-year" required>
+                            <option value="">Select Year</option>
+                            <option value="1">1st Year</option>
+                            <option value="2">2nd Year</option>
+                            <option value="3">3rd Year</option>
+                            <option value="4">4th Year</option>
+                            <option value="5">5th Year</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-interest">Special Interest / Skills (Optional)</label>
+                        <textarea id="reg-interest" rows="3" placeholder="Tell us about your interests or skills related to this event..."></textarea>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="submit" class="submit-btn">Complete Registration</button>
+                        <button type="button" class="btn btn-ghost" id="cancel-registration">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
+        <div class="container">
+            <div class="section-header">
+                <h2>Upcoming Events</h2>
+                <p>Discover and participate in various events happening around the campus</p>
+            </div>
+            
+            <div class="event-filters">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search events...">
+                </div>
+                <select>
+                    <select name="category">
+                    <option value="">All Categories</option>
+                    <option value="academic">Academic</option>
+                    <option value="cultural">Cultural</option>
+                    <option value="technical">Technical</option>
+                    <option value="sports">Sports</option>
+                </select>
+                    <select name="sort">
+                        <option value="date_asc">Sort: Date ↑</option>
+                    <option value="date_desc">Sort: Date ↓</option>
+                    <option value="name_asc">Sort: Name A→Z</option>
+                    <option value="name_desc">Sort: Name Z→A</option>
+                    </select>
+                <select>
+                    <option value="">All Departments</option>
+                    <option value="cs">Computer Science</option>
+                    <option value="eng">Engineering</option>
+                    <option value="arts">Arts</option>
+                    <option value="science">Science</option>
+                </select>
+            </div>
+
+            <div id="events-grid" class="events-grid">
+                <!-- Events will be dynamically loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Profile Section -->
+    <section id="profile" class="create-event" style="display:none;">
+        <div class="container">
+            <div class="section-header">
+                <h2>Your Profile</h2>
+                <p>Manage your details and view registered events</p>
+            </div>
+            <div id="profile-content">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin Panel (frontend view) -->
+    <section id="admin" class="create-event" style="display:none;">
+        <div class="container">
+            <div class="section-header">
+                <h2>Admin Panel</h2>
+                <p>Manage events and participants</p>
+            </div>
+            <div id="admin-content">
+                <!-- Admin controls populated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Create Event Section -->
+    <section id="create" class="create-event">
+        <div class="container">
+            <div class="section-header">
+                <h2>Create an Event</h2>
+                <p>Share your event with the university community</p>
+            </div>
+            
+            <form class="event-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="eventName">Event Name</label>
+                        <input type="text" id="eventName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventType">Event Category</label>
+                        <select id="eventType" required>
+                            <option value="">Select Category</option>
+                            <option value="academic">Academic</option>
+                            <option value="cultural">Cultural</option>
+                            <option value="technical">Technical</option>
+                            <option value="sports">Sports</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="eventDate">Date</label>
+                        <input type="date" id="eventDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventTime">Time</label>
+                        <input type="time" id="eventTime" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="eventLocation">Location</label>
+                    <input type="text" id="eventLocation" placeholder="Building, Room No." required>
+                </div>
+
+                <div class="form-group">
+                    <label for="eventDescription">Description</label>
+                    <textarea id="eventDescription" rows="4" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="submit-btn">Create Event</button>
+                </div>
+            </form>
+        </div>
+    </section>
+    <!-- Contact Section -->
+    <section id="contact" class="contact">
+        <div class="container">
+            <div class="section-header">
+                <h2>Get in Touch</h2>
+                <p>Need help with organizing an event? Contact the events team.</p>
+            </div>
+
+            <div class="contact-info">
+                <div class="contact-item">
+                    <i class="fas fa-envelope"></i>
+                    <h3>Email</h3>
+                    <p>events@university.edu</p>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-phone"></i>
+                    <h3>Phone</h3>
+                    <p>+1 (555) 123-4567</p>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <h3>Location</h3>
+                    <p>Student Center, Room 101</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <i class="fa-solid fa-graduation-cap"></i> UniEvents
+                </div>
+                <p>&copy; 2024 University Event Management System. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- JavaScript -->
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 EventMaster | All Rights Reserved.</p>
+        <p>
+            <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#"><i class="fa-brands fa-twitter"></i></a>
+        </p>
+    </footer>
+
+    <!-- Optional JS for menu toggle -->
+    
+    <script src="script.js"></script>
+    <!-- Event Detail Modal -->
+    <div id="event-modal" class="modal" aria-hidden="true">
+        <div class="modal-overlay" data-close="true"></div>
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <button class="modal-close" aria-label="Close">&times;</button>
+            <div class="modal-header">
+                <h2 id="modal-title">Event Title</h2>
+                <span class="modal-badge" id="modal-category">Category</span>
+            </div>
+            <div class="modal-body">
+                <p class="modal-date" id="modal-date"></p>
+                <p class="modal-time" id="modal-time"></p>
+                <p class="modal-location" id="modal-location"></p>
+                <div class="modal-description" id="modal-description"></div>
+                <div class="modal-attendees" id="modal-attendees"></div>
+            </div>
+            <div class="modal-actions">
+                <button id="modal-register" class="submit-btn">Register</button>
+                <button id="modal-close" class="cta-btn secondary">Close</button>
+            </div>
+        </div>
+    </div>
+    <!-- Login / Signup Modal -->
+    <div id="auth-modal" class="modal" aria-hidden="true">
+        <div class="modal-overlay" data-close="true"></div>
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+            <button class="modal-close" aria-label="Close">&times;</button>
+            <h2 id="auth-title">Login or Signup</h2>
+            <form id="auth-form">
+                <div class="form-group">
+                    <label for="auth-name">Full Name</label>
+                    <input id="auth-name" required />
+                </div>
+                <div class="form-group">
+                    <label for="auth-email">Email</label>
+                    <input id="auth-email" type="email" required />
+                </div>
+                <div class="form-group">
+                    <label for="auth-role">Role</label>
+                    <select id="auth-role">
+                        <option value="student">Student</option>
+                        <option value="faculty">Faculty</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="submit-btn">Continue</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->ats 
+    <div id="feedback-modal" class="modal" aria-hidden="true">
+        <div class="modal-overlay" data-close="true"></div>
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+            <button class="modal-close" aria-label="Close">&times;</button>
+            <h2 id="feedback-title">Event Feedback</h2>
+            <form id="feedback-form">
+                <input type="hidden" id="feedback-event-id" />
+                <div class="form-group">
+                    <label for="feedback-text">Your feedback</label>
+                    <textarea id="feedback-text" rows="4" required></textarea>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="submit-btn">Send Feedback</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
